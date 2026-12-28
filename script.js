@@ -217,11 +217,38 @@ document.addEventListener("DOMContentLoaded", function() {
         localStorage.setItem("activities", JSON.stringify(activities));
     }
 
+    function getDaysDifference(timestamp, timezone) {
+        const activityDate = DateTime.fromMillis(timestamp * 1000).setZone(timezone);
+        const currentDate = DateTime.now().setZone(timezone);
+
+        // Compare calendar dates, ignoring hours, minutes and seconds.
+        const daysDifference = Math.floor(
+            activityDate.startOf("day").diff(currentDate.startOf("day"), "days").days
+        );
+
+        const years = Math.floor(Math.abs(daysDifference) / 365);
+        const remainingDays = Math.abs(daysDifference) % 365;
+
+        let result = "";
+
+        if (years > 0) {
+            result += years + (years === 1 ? " year" : " years");
+
+            if (remainingDays > 0) {
+                result += " & " + remainingDays + (remainingDays === 1 ? " day" : " days");
+            }
+        } else {
+            result = Math.abs(daysDifference) + " days";
+        }
+
+        return (daysDifference < 0 ? "-" : "") + result;
+    }
+
     function addActivity(activity) {
         const activityDiv = document.createElement("div");
         activityDiv.classList.add("activity");
         activityDiv.dataset.id = activity.id;
-        const formattedDateTime = convertTimestampToString(activity.datetime, timezone, luxonDateformat) + " " + getDayOfWeekFromTimestamp(activity.datetime, timezone);
+        const formattedDateTime = convertTimestampToString(activity.datetime, timezone, luxonDateformat) + " " + getDayOfWeekFromTimestamp(activity.datetime, timezone) + " (" + getDaysDifference(activity.datetime, timezone) + ")";
         activityDiv.innerHTML = `
             <p>Date & Time: ${formattedDateTime}</p>
             <p>Category: ${activity.category}</p>
@@ -287,7 +314,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const activityDiv = document.createElement("div");
         activityDiv.classList.add("activity");
         activityDiv.dataset.id = activity.id;
-        const formattedDateTime = convertTimestampToString(activity.datetime, timezone, luxonDateformat) + " " + getDayOfWeekFromTimestamp(activity.datetime, timezone);
+        const formattedDateTime = convertTimestampToString(activity.datetime, timezone, luxonDateformat) + " " + getDayOfWeekFromTimestamp(activity.datetime, timezone) + " (" + getDaysDifference(activity.datetime, timezone) + ")";
         activityDiv.innerHTML = `
             <p>Date & Time: ${formattedDateTime}</p>
             <p>Category: ${activity.category}</p>
